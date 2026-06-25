@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdoptAI</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap');
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+  margin: 0;
+  font-family: "Montserrat", sans-serif;
+  background: #0c1526;
+  color: #ffffff;
+  animation: backgroundFadeIn 1.5s ease-in;
+}
+
+@keyframes backgroundFadeIn {
+  from {
+    background: #000000;
+    opacity: 0;
+  }
+  to {
+    background: #0c1526;
+    opacity: 1;
+  }
+}
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: #ffffff;
+      height: 100%;
+      position: sticky;
+      top: 0;
+      padding: 35px 25px;
+      overflow-y: auto;
+      color: #0c1526;
+      border-right: 4px solid #dcdcdc;
+      z-index: 2;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 0 24px 0 40px;
+      overflow-y: auto;
+    }
+
+    .content {
+      background: #1e242f;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      opacity: 0;
+      transition: opacity 1.2s ease-in-out;
+      display: none;
+      padding: 0 24px 40px 0;
+      box-sizing: border-box;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-track {
+      background: rgba(13, 26, 60, 0.08);
+      border-radius: 999px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #1f4cc8;
+      border-radius: 999px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb:hover {
+      background: #183d99;
+    }
+
+    .sidebar {
+      scrollbar-width: thin;
+      scrollbar-color: #1f4cc8 rgba(13, 26, 60, 0.08);
+    }
+
+    .sidebar h2 {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0c1526;
+      margin-bottom: 24px;
+      font-family: "Montserrat", sans-serif;
+      letter-spacing: 2px;
+      background: none;
+      display: block;
+      padding: 0;
+      border-radius: 0;
+      text-transform: uppercase;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar ul li {
+      margin: 10px 0;
+      cursor: pointer;
+      font-size: 13px;
+      color: #0c1526;
+      font-weight: 700;
+      line-height: 1.5;
+      position: relative;
+      padding: 6px 0;
+      border-radius: 0;
+      transition:
+        color 0.25s ease,
+        background 0.25s ease;
+    }
+
+    .sidebar ul li::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background: #3b70d3;
+      transition: width 0.25s ease;
+    }
+
+    .sidebar ul li:hover {
+      color: #0c1526;
+      background: transparent;
+      transform: none;
+    }
+
+    .sidebar ul li:hover::after {
+      width: 100%;
+    }
+
+    .sidebar ul li.active {
+      color: #0c1526;
+      background: transparent;
+    }
+
+    .sidebar ul li.active::after {
+      width: 100%;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 0 22px;
+    }
+
+    .content {
+      background: #1e242f;
+      min-width: 0;
+      overflow-x: hidden;
+      opacity: 0;
+      transition: opacity 1.2s ease-in-out;
+      display: none;
+      padding-bottom: 40px;
+    }
+
+    .content.show {
+      opacity: 1;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 1s ease;
+    }
+
+    .reveal.show {
+      opacity: 1;
+      transform: translateY(0px);
+    }
+
+    .slide-left {
+      opacity: 0;
+      transform: translateX(-160px) translateY(20px);
+      filter: blur(4px);
+      transition:
+        opacity 1.2s ease-out,
+        transform 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 1.2s ease-out;
+    }
+
+    .slide-right {
+      opacity: 0;
+      transform: translateX(180px) scale(1.05);
+      filter: blur(5px);
+      transition:
+        opacity 1.4s ease-out,
+        transform 1.4s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 1.4s ease-out;
+    }
+
+    .slide-right.show {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      filter: blur(0);
+    }
+
+    .slide-left.show {
+      opacity: 1;
+      transform: translateX(0) translateY(0);
+      filter: blur(0);
+      transition-delay: 0.45s;
+    }
+
+    .section-header {
+      width: 100%;
+      background: radial-gradient(circle at top, #28344d 0, #1e242f 40%, #0c1526 100%);
+      padding: 200px 20px 50px 20px;
+      text-align: center;
+      border-bottom: 45px solid #ffffff;
+    }
+
+    .section-header h1 {
+      font-size: 40px;
+      font-weight: 800;
+      color: white;
+      margin: 0;
+      letter-spacing: 4px;
+      line-height: 1.3;
+      word-wrap: break-word;
+      max-width: 2500px;
+      margin-left: auto;
+      margin-right: auto;
+      font-family: "Montserrat", sans-serif;
+    }
+
+    .welcome-section {
+      width: 100%;
+      padding: 100px 20px;
+      background: #1e242f;
+      display: flex;
+      justify-content: center;
+      text-align: center;
+      border-bottom: 45px solid #ffffff;
+    }
+
+    .welcome-section p {
+      max-width: 1000px;
+      font-size: 23px;
+      line-height: 1.5;
+      color: #d6d9e4;
+      font-weight: 400;
+      white-space: pre-line;
+      font-family: "Montserrat", sans-serif;
+    }
+
+    .welcome-section .title {
+      font-size: 30px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+      color: white;
+      display: block;
+      font-family: "Montserrat", sans-serif;
+    }
+
+    .book-section {
+      display: flex;
+      padding: 160px;
+      gap: 80px;
+      background: #1e242f;
+      align-items: center;
+      border-bottom: 45px solid #ffffff;
+    }
+
+    .book-text {
+      flex: 1;
+      font-size: 23px;
+      line-height: 1.5;
+      color: #d6d9e4;
+      max-width: 750px;
+      font-family: "Montserrat", sans-serif;
+    }
+
+    .book-img img {
+      width: 500px;
+      border-radius: 8px;
+    }
+
+    #aboutSection {
+      padding: 50px 20px 100px 20px;
+      background: #1e242f;
+      color: #d6d9e4;
+    }
+
+    #aboutSection .section-header {
+      padding: 50px 20px 20px 20px;
+      border-bottom: none !important;
+    }
+
+    #aboutSection .welcome-section {
+      padding: 0 0 100px 0;
+      border-bottom: none !important;
+      margin: 0;
+    }
+
+    #aboutSection .book-section {
+      width: 100%;
+      padding: 40px 20px;
+      border-bottom: none;
+      flex-wrap: nowrap;
+      gap: 26px;
+      justify-content: space-between;
+      align-items: flex-start;
+      max-width: 980px;
+      margin: 0 auto;
+      overflow-x: hidden;
+    }
+
+    #aboutSection .book-text {
+      flex: 1 1 0;
+      max-width: 460px;
+      padding-right: 20px;
+      min-width: 0;
+      font-size: 17px;
+      line-height: 1.65;
+      word-wrap: break-word;
+    }
+
+    #aboutSection .book-img {
+      flex: 0 0 260px;
+      min-width: 240px;
+      align-self: flex-start;
+      margin-left: 20px;
+    }
+
+    @media (max-width: 760px) {
+      #aboutSection .book-section {
+        flex-wrap: wrap;
+      }
+
+      #aboutSection .book-text,
+      #aboutSection .book-img {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+
+      #aboutSection .book-img {
+        margin-top: 24px;
+      }
+    }
+
+    #aboutSection .book-img img {
+      max-width: 100%;
+      width: 100%;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      transform: translateX(12px);
+    }
+
+    #aboutSection .slide-left {
+      transform: none !important;
+      opacity: 1 !important;
+    }
+
+    #servicesSection {
+      padding: 50px 0 0 0;
+      background: #1e242f;
+      color: #d6d9e4;
+    }
+
+    #servicesSection .section-header {
+      padding: 50px 20px 20px 20px;
+      border-bottom: none !important;
+    }
+
+    #servicesSection .welcome-section {
+      padding: 0 20px 60px 20px;
+      border-bottom: none !important;
+      margin: 0;
+    }
+
+    .services-overview {
+      max-width: 900px;
+      margin: 0 auto 120px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .service-card {
+      background: #0c1526;
+      border-radius: 10px;
+      padding: 28px 26px;
+      border: 1px solid #ffffff33;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      text-align: left;
+      transition:
+        transform 0.25s ease-out,
+        box-shadow 0.25s ease-out,
+        border-color 0.25s ease-out,
+        background 0.25s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top right, rgba(222, 180, 60, 0.26), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s ease-out;
+      pointer-events: none;
+    }
+
+    .service-card:hover::before {
+      opacity: 1;
+    }
+
+    .service-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
+      border-color: #ffffff66;
+      background: #050a17;
+    }
+
+    .service-card h2 {
+      margin: 0 0 10px 0;
+      font-family: "Montserrat", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #ffffff;
+    }
+
+    .service-card p {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.5;
+      color: #d6d9e4;
+      font-family: "Montserrat", sans-serif;
+    }
+
+    .primary-btn {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #DEB340, #C99A2E);
+      color: #ffffff;
+      font-family: "Montserrat", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      transition:
+        transform 0.2s ease-out,
+        box-shadow 0.2s ease-out,
+        filter 0.2s ease-out;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7);
+      filter: brightness(1.05);
+    }
+
+    .services-detail-wrapper {
+      background: #0c1526;
+      border-top: 40px solid #ffffff;
+      padding: 80px 20px 120px 20px;
+    }
+
+    .services-detail-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .services-detail-inner h2 {
+      font-family: "Montserrat", sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0 0 24px 0;
+      letter-spacing: 2px;
+    }
+
+    .services-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .services-tab {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid #ffffff33;
+      background: #1e242f;
+      color: #d6d9e4;
+      font-family: "Montserrat", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition:
+        background 0.25s ease-out,
+        color 0.25s ease-out,
+        border-color 0.25s ease-out,
+        transform 0.2s ease-out;
+    }
+
+    .services-tab:hover {
+      transform: translateY(-1px);
+      border-color: #ffffff66;
+    }
+
+    .services-tab.active {
+      background: linear-gradient(135deg, #DEB340, #C99A2E);
+      color: #0c1526;
+      border-color: transparent;
+    }
+
+    .services-detail {
+      background: #1e242f;
+      border-radius: 10px;
+      padding: 28px 26px 32px 26px;
+      border: 1px solid #ffffff33;
+    }
+
+    .service-detail-panel {
+      display: none;
+      animation: fadeInUp 0.5s ease-out;
+    }
+
+    .service-detail-panel.active {
+      display: block;
+    }
+
+    .service-detail-panel h3 {
+      margin: 0 0 10px 0;
+      font-family: "Montserrat", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .service-detail-panel p {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.6;
+      font-family: "Montserrat", sans-serif;
+      color: #d6d9e4;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #contactSection {
+      background: #1e242f;
+      color: #d6d9e4;
+      padding-bottom: 120px;
+    }
+
+    #contactSection .section-header {
+      padding: 50px 20px 20px 20px;
+      border-bottom: none !important;
+      background: radial-gradient(circle at top, #28344d 0, #1e242f 40%, #0c1526 100%);
+    }
+
+    #contactSection .section-header h1 {
+      color: #ffffff;
+    }
+
+    .contact-section {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px 0 20px;
+    }
+
+    .contact-intro {
+      max-width: 780px;
+      margin: 0 auto 32px auto;
+      text-align: center;
+      font-family: "Montserrat", sans-serif;
+      font-size: 20px;
+      line-height: 1.6;
+      color: #d6d9e4;
+    }
+
+    .contact-intro a {
+      color: #DEB340;
+      text-decoration: none;
+    }
+
+    .contact-intro a:hover {
+      text-decoration: underline;
+    }
+
+    .contact-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .contact-card {
+      background: #0c1526;
+      border-radius: 10px;
+      padding: 24px 22px;
+      border: 1px solid #ffffff33;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      font-family: "Montserrat", sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+      color: #d6d9e4;
+    }
+
+    .contact-card h2 {
+      margin: 0 0 10px 0;
+      font-family: "Montserrat", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #ffffff;
+    }
+
+    .contact-card p {
+      margin: 0 0 10px 0;
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .contact-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #3b4255;
+      background: #0b1020;
+      color: #ffffff;
+      font-family: "Montserrat", sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition:
+        border-color 0.2s ease-out,
+        box-shadow 0.2s ease-out,
+        background 0.2s ease-out;
+    }
+
+    .contact-form input:focus,
+    .contact-form textarea:focus {
+      border-color: #DEB340;
+      box-shadow: 0 0 0 1px rgba(222, 180, 60, 0.5);
+      background: #050a17;
+    }
+
+    .contact-form textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    #bibliographySection {
+      padding: 50px 0 0 0;
+      background: #1e242f;
+      color: #d6d9e4;
+    }
+
+    #bibliographySection .section-header {
+      padding: 50px 20px 20px 20px;
+      border-bottom: none !important;
+    }
+
+    #bibliographySection .welcome-section {
+      padding: 0 20px 60px 20px;
+      border-bottom: 40px solid #ffffff !important;
+      margin: 0;
+    }
+
+    .bibliography-wrapper {
+      background: #ffffff;
+      color: #0c1526;
+      padding: 80px 20px 120px 20px;
+      border-bottom: 45px solid #ffffff;
+    }
+
+    .bibliography-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      font-family: "Montserrat", sans-serif;
+      font-size: 18px;
+      line-height: 1.7;
+    }
+
+    .bibliography-inner ol {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    .bibliography-inner li {
+      margin-bottom: 12px;
+    }
+
+    #readinessSection,
+    #economicSection,
+    #barriersSection,
+    #modelSection,
+    #maturitySection,
+    #workshopsSection,
+    #literatureSection,
+    #bookSection,
+    #timelineSection,
+    #infrastructureSection,
+    #reportSection {
+      padding: 50px 0 0 0;
+      background: #1e242f;
+      color: #d6d9e4;
+    }
+
+    #readinessSection .section-header,
+    #economicSection .section-header,
+    #barriersSection .section-header,
+    #modelSection .section-header,
+    #maturitySection .section-header,
+    #workshopsSection .section-header,
+    #literatureSection .section-header,
+    #bookSection .section-header,
+    #timelineSection .section-header,
+    #infrastructureSection .section-header,
+    #reportSection .section-header {
+      padding: 50px 20px 20px 20px;
+      border-bottom: none !important;
+    }
+
+    #readinessSection .section-header h1,
+    #economicSection .section-header h1,
+    #barriersSection .section-header h1,
+    #modelSection .section-header h1,
+    #maturitySection .section-header h1,
+    #workshopsSection .section-header h1,
+    #literatureSection .section-header h1,
+    #bookSection .section-header h1,
+    #timelineSection .section-header h1,
+    #infrastructureSection .section-header h1,
+    #reportSection .section-header h1 {
+      text-align: center;
+    }
+
+    .readiness-white {
+      background: #ffffff;
+      color: #0c1526;
+      padding: 80px 20px 120px 20px;
+      border-bottom: 45px solid #ffffff;
+    }
+
+    .readiness-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 60px;
+      align-items: center;
+      justify-content: center;
+      font-family: "Montserrat", sans-serif;
+      font-size: 18px;
+      line-height: 1.7;
+    }
+
+    .readiness-image {
+      flex: 1 1 260px;
+      text-align: center;
+    }
+
+    .readiness-image img {
+      max-width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 280px;
+        min-width: 0;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+        transition: transform 0.28s ease;
+        box-shadow: 2px 0 28px rgba(0, 0, 0, 0.35);
+        z-index: 20;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.28s ease;
+        z-index: 15;
+      }
+
+      .sidebar.open + .sidebar-overlay {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .hamburger {
+        display: inline-flex;
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 25;
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.18);
+        background: rgba(12, 21, 38, 0.92);
+        color: #ffffff;
+        font-size: 24px;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+      }
+
+      .main {
+        padding: 70px 20px 20px 20px;
+      }
+
+      .sidebar h2,
+      .sidebar ul li,
+      .sidebar ul li.active,
+      .sidebar ul li:hover {
+        color: #ffffff;
+      }
+
+      .sidebar {
+        background: #0c1526;
+        border-right: none;
+      }
+
+      .sidebar ul li::after {
+        background: #3b70d3;
+      }
+
+      .sidebar ul li:hover {
+        background: rgba(255,255,255,0.06);
+      }
+
+      .sidebar ul li.active {
+        background: rgba(255,255,255,0.1);
+      }
+
+      .sidebar h2 {
+        margin-bottom: 18px;
+      }
+
+      .sidebar ul li {
+        display: block;
+        margin: 10px 0;
+      }
+
+      .main {
+        flex: 1;
+        min-width: 0;
+        overflow-y: auto;
+        padding: 0 22px;
+      }
+
+      .section-header h1 {
+        font-size: 32px;
+        letter-spacing: 2px;
+      }
+
+      .book-section {
+        padding: 80px 20px;
+        gap: 40px;
+      }
+
+      .book-img img {
+        width: 100%;
+        max-width: 400px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        padding: 15px 20px;
+      }
+
+      .sidebar h2 {
+        font-size: 13px;
+        margin-bottom: 15px;
+      }
+
+      .sidebar ul li {
+        font-size: 12px;
+        margin: 8px 10px 8px 0;
+      }
+
+      .section-header {
+        padding: 100px 15px 30px 15px;
+      }
+
+      .section-header h1 {
+        font-size: 26px;
+        letter-spacing: 2px;
+        line-height: 1.3;
+        word-wrap: break-word;
+      }
+
+      .welcome-section {
+        padding: 50px 15px;
+      }
+
+      .welcome-section p {
+        font-size: 18px;
+      }
+
+      .welcome-section .title {
+        font-size: 24px;
+      }
+
+      .book-section {
+        padding: 60px 15px;
+        gap: 30px;
+        flex-direction: column;
+      }
+
+      .book-text {
+        font-size: 18px;
+        max-width: 100%;
+      }
+
+      .book-img img {
+        width: 100%;
+        max-width: 350px;
+      }
+
+      .service-card {
+        padding: 20px 18px;
+      }
+
+      .service-card h2 {
+        font-size: 18px;
+      }
+
+      .service-card p {
+        font-size: 16px;
+      }
+
+      .readiness-white {
+        padding: 50px 15px 80px 15px;
+      }
+
+      .readiness-inner {
+        gap: 30px;
+      }
+
+      .contact-form input,
+      .contact-form textarea {
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .sidebar {
+        padding: 12px 15px;
+      }
+
+      .sidebar h2 {
+        font-size: 12px;
+        margin-bottom: 12px;
+        letter-spacing: 1px;
+      }
+
+      .sidebar ul li {
+        font-size: 11px;
+        margin: 6px 8px 6px 0;
+      }
+
+      .section-header {
+        padding: 80px 12px 25px 12px;
+        border-bottom: 30px solid #ffffff;
+      }
+
+      .section-header h1 {
+        font-size: 20px;
+        letter-spacing: 1px;
+        line-height: 1.3;
+      }
+
+      .welcome-section {
+        padding: 40px 12px;
+        border-bottom: 30px solid #ffffff;
+      }
+
+      .welcome-section p {
+        font-size: 16px;
+        line-height: 1.4;
+      }
+
+      .welcome-section .title {
+        font-size: 20px;
+      }
+
+      .book-section {
+        padding: 40px 12px;
+        gap: 20px;
+        border-bottom: 30px solid #ffffff;
+      }
+
+      .book-text {
+        font-size: 16px;
+        max-width: 100%;
+      }
+
+      .book-img img {
+        width: 100%;
+        max-width: 280px;
+      }
+
+      .services-overview {
+        margin: 0 auto 80px auto;
+        padding: 0 12px;
+        gap: 20px;
+      }
+
+      .service-card {
+        padding: 18px 15px;
+      }
+
+      .service-card h2 {
+        font-size: 16px;
+      }
+
+      .service-card p {
+        font-size: 14px;
+      }
+
+      .primary-btn {
+        font-size: 11px;
+        padding: 8px 18px;
+      }
+
+      .services-detail-wrapper {
+        padding: 50px 12px 80px 12px;
+        border-top: 30px solid #ffffff;
+      }
+
+      .services-detail-inner h2 {
+        font-size: 20px;
+      }
+
+      .services-tab {
+        font-size: 10px;
+        padding: 6px 12px;
+      }
+
+      .readiness-white {
+        padding: 40px 12px 60px 12px;
+        border-bottom: 30px solid #ffffff;
+      }
+
+      .readiness-inner {
+        gap: 20px;
+        flex-direction: column;
+      }
+
+      .readiness-image {
+        flex: 1 1 100%;
+      }
+
+      .contact-section {
+        padding: 30px 12px 0 12px;
+      }
+
+      .contact-intro {
+        font-size: 16px;
+      }
+
+      .contact-card {
+        padding: 18px 16px;
+      }
+
+      .contact-card h2 {
+        font-size: 18px;
+      }
+
+      .contact-card p {
+        font-size: 15px;
+      }
+
+      .contact-form input,
+      .contact-form textarea {
+        font-size: 13px;
+        padding: 8px 10px;
+      }
+
+      .bibliography-inner {
+        font-size: 16px;
+      }
+
+      .bibliography-inner ol {
+        padding-left: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <div class="sidebar" id="sidebarNav">
+      <h2>ADOPT AI</h2>
+      <ul>
+        <li id="homeBtn" class="nav-link active" data-section="pageContent">HOME</li>
+        <li id="aboutBtn" class="nav-link" data-section="aboutSection">ABOUT US</li>
+        <li class="nav-link" data-section="servicesSection">SERVICES</li>
+        <li class="nav-link" data-section="contactSection">CONTACT</li>
+        <li class="nav-link" data-section="bibliographySection">THE WORLD'S LARGEST AI BIBLIOGRAPHY</li>
+        <li class="nav-link" data-section="readinessSection">AI READINESS ASSESSMENT</li>
+        <li class="nav-link" data-section="economicSection">AI ECONOMIC & METRIC ANALYSIS</li>
+        <li class="nav-link" data-section="barriersSection">AI ADOPTION BARRIER FUNNEL</li>
+        <li class="nav-link" data-section="modelSection">AI ADOPTION & INSTITUTIONALIZATION MODEL</li>
+        <li class="nav-link" data-section="maturitySection">MATURITY EVALUATIONS</li>
+        <li class="nav-link" data-section="workshopsSection">ADOPT AI INTERACTIVE WORKSHOPS</li>
+        <li class="nav-link" data-section="literatureSection">ADOPT AI MARKETING LITERATURE</li>
+        <li class="nav-link" data-section="bookSection">AI BOOK</li>
+        <li class="nav-link" data-section="aiCasesSection">AI USE CASES</li>
+         <li class="nav-link" data-section="workflowSection">WORKFLOW OPTIMIZATION</li>
+         <li class="nav-link" data-section="ganttSection">GANTT CHART</li>
+        <li class="nav-link" data-section="timelineSection">AdoptAI Project Timeline</li>
+        <li class="nav-link" data-section="infrastructureSection">INFRASTRUCTURE & IMPLEMENTATION OUTLINE</li>
+        <li class="nav-link" data-section="reportSection">ADOPT AI ASSESSMENT REPORT</li>
+      </ul>
+    </div>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="main">
+      <button class="hamburger" id="menuToggle" aria-label="Toggle navigation">☰</button>
+      <!-- HOME -->
+      <div class="content" id="pageContent">
+        <div class="section-header reveal">
+          <h1>ARTIFICIAL INTELLIGENCE ORGANIZATIONAL ADOPTION</h1>
+        </div>
+
+        <div class="welcome-section reveal">
+          <p>
+            <span class="title">Welcome to AdoptAI</span>
+           Artificial Intelligence Organizational Adoption is the core framework we develop to help organizations move from AI concepts to real operational impact. Built with the rigor and structure expected in top-tier strategy environments, AdoptAI offers a clear, practical way to understand readiness, identify barriers, and design AI-enabled change. Our models give leaders a coherent pathway for integrating AI into their operations while strengthening the internal capabilities required for long-term success.
+           <br /><br />
+           <em>"The difference between companies that thrive with AI and those that struggle isn't the technology—it's the systematic approach to implementation." - Fortune 500 AI Strategy Report</em>
+          </p>
+        </div>
+
+        <div class="book-section reveal" style="width: 100%; background: #0c1526; padding: 140px 20px 0 20px; border-bottom: 45px solid transparent; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; justify-content: space-between;">
+          <div style="flex: 1 1 520px; min-width: 320px; max-width: 760px; display: flex; flex-direction: column; gap: 24px;">
+            <div class="book-text slide-left" style="width: 100%;">
+              Covering everything from AI strategy and organizational design to governance, staffing, and long-term program management, this guide gives leaders a complete framework for adopting AI responsibly and at scale.  It is breaking new ground in AI literature by bringing financial rigor —return on investment (ROI), net present value (NPV), internal rate of return (IRR), and breakeven analysis (B/E) — to the center of AI decision-making. The book also explains how to fund an AI program, determine required investment levels, structure chargeback models, and design a financially self-sustaining AI organization. With practical tools and planning guidance throughout, it equips executives with the clarity needed to build AI programs that deliver measurable, lasting value.
+            </div>
+          </div>
+
+          <div class="stat-img slide-right" style="flex: 0 1 360px; min-width: 260px; display: flex; justify-content: center; align-items: center;">
+            <img
+              src="images/image (24).png"
+              alt="Strategies for AI Transformation book cover"
+              style="width: 100%; max-width: 360px; border-radius: 12px;"
+            />
+          </div>
+
+          <div style="width: 100%; display: flex; justify-content: center; margin-top: 24px;">
+            <div style="background: #0c1526; border-radius: 20px; padding: 22px 28px; display: inline-flex; justify-content: center; align-items: center;">
+              <img
+                src="images/vvv.png"
+                alt="Dollar amount"
+                style="width: auto; max-width: 260px; height: auto; display: block;"
+              />
+            </div>
+          </div>
+
+          <div style="width: 100%; background: #ffffff; padding: 32px 32px 40px 32px; margin-top: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between;">
+            <div
+              class="stat-text slide-left"
+              style="flex: 1 1 440px; min-width: 280px; font-size: 23px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-style: italic; color: #97979a; line-height: 1.4; text-align: left;"
+            >
+              AI adoption efforts have a 95% failure rate (MIT), making AI adoption strategy especially important
+            </div>
+
+            <div class="stat-img slide-right" style="flex: 0 1 320px; min-width: 260px; display: flex; justify-content: center; align-items: center;">
+              <img
+                src="images/aioaimage (1) (1).png"
+                alt="AI visual"
+                style="width: 100%; max-width: 320px; border-radius: 12px;"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <!-- ABOUT -->
+      <div class="content" id="aboutSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>ABOUT US</h1>
+        </div>
+
+        <div class="welcome-section reveal"
+             style="padding-bottom: 80px; border-bottom: 40px solid #ffffff !important;">
+          <p>
+            At AdoptAI, we believe that successful AI adoption starts with clarity, strategy,
+            and measurable impact. Our mission is to help organizations transform AI from an
+            abstract ambition into a practical, scalable reality.
+          </p>
+        </div>
+
+       <div class="book-section reveal">
+          <div class="book-text slide-left">
+            <span
+              style="
+                font-size: 32px;
+                font-family: 'Montserrat', sans-serif;
+                font-weight: 900;
+                color: white;
+                display: block;
+                margin-bottom: 24px;
+              "
+            >
+              Dr. Wayne Lim — CEO &amp; Founder, AdoptAI.us
+            </span>
+            <p style="margin: 0 0 18px 0; font-size: 20px; color: #d6d9e4;">
+              <strong>Led by Dr. Wayne C. Lim, an AI Transformation Strategist and ex‑Bain consultant with a passion for making artificial intelligence accessible and effective for real‑world businesses.</strong>
+            </p>
+            <p style="margin: 0 0 18px 0; font-size: 18px; color: #d6d9e4;">
+              His early exposure to the field began through an AI course taught by Stanford’s Michael Genesereth, a pioneer in artificial intelligence — a foundation that continues to shape his perspective on applied AI and organizational transformation.
+            </p>
+            <p style="margin: 0 0 18px 0; font-size: 18px; color: #d6d9e4;">
+              He holds a doctorate from Case Western Reserve University, an MBA from Harvard University, completed graduate coursework at MIT and Stanford, and earned his bachelor’s degree in Mathematics from Pomona College.
+            </p>
+            <p style="margin: 0 0 18px 0; font-size: 18px; color: #d6d9e4;">
+              Across his career, he has conducted more than twenty technology assessments across industries, experience that shapes the structure and rigor of his AI transformation methodologies.
+            </p>
+            <p style="margin: 0 0 18px 0; font-size: 18px; color: #d6d9e4;">
+              He is also Certified in SpikingAI™, a globally recognized credential awarded for advanced proficiency in AI strategy and innovation.
+            </p>
+            <p style="margin: 0; font-size: 18px; color: #d6d9e4;">
+              He is currently writing a book entitled <em>Strategies for AI Transformation: The Definitive Guide to ROI, Funding and Enterprise Adoption</em>.
+            </p>
+          </div>
+
+          <div class="book-img slide-left">
+            <img
+              src="images/image-1 (1).png"
+              alt="Dr Wayne Lim"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- SERVICES -->
+      <div class="content" id="servicesSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>SERVICES</h1>
+        </div>
+
+        <div class="welcome-section reveal"
+             style="padding-bottom: 60px; border-bottom: 0 !important;">
+          <p>
+            At AdoptAI, we help organizations turn AI ambitions into real-world results.
+            Our services combine diagnostic tools, economic modeling, structured roadmaps,
+            and hands-on enablement so leaders can move from exploration to scaled, repeatable impact.
+            <br /><br />
+           <em>"Too many leaders see their workforce AI deployment as primarily a technology and data exercise. That perception couldn’t be further from the truth: Today’s AI remains intimately tied to human users, whose experience with the technology will be a principal determinant of its success or failure."
+ 
+-J.P. Gownder, V.P., Principal Analyst, Forrester Research, Inc.
+ </em>
+          </p>
+        </div>
+          
+
+        <div class="services-overview reveal">
+          <div class="service-card slide-left">
+            <h2>AI Readiness Assessment</h2>
+            <p>
+              A comprehensive tool for evaluating an organization's readiness for AI adoption across leadership,
+              processes, people, metrics, data enablement, and AI foundations.
+            </p>
+            <button class="primary-btn service-learn-more" data-detail="readinessDetail">
+              Learn more
+            </button>
+          </div>
+
+          <div class="service-card slide-left">
+            <h2>AI Economic & Metric Analysis</h2>
+            <p>
+              A structured approach to quantify how AI investments drive improvements in quality,
+              productivity, cycle time, and ultimately net income.
+            </p>
+            <button class="primary-btn service-learn-more" data-detail="economicDetail">
+              Learn more
+            </button>
+          </div>
+
+          <div class="service-card slide-left">
+            <h2>AI Adoption Barrier Funnel</h2>
+            <p>
+              A diagnostic framework that surfaces and categorizes the organizational obstacles
+              that prevent AI pilots from scaling into enterprise-wide capabilities.
+            </p>
+            <button class="primary-btn service-learn-more" data-detail="barriersDetail">
+              Learn more
+            </button>
+          </div>
+
+          <div class="service-card slide-left">
+            <h2>AI Adoption & Institutionalization Model</h2>
+            <p>
+              A phased roadmap guiding organizations from AI exploration and pilots
+              through to full-scale, institutionalized AI use.
+            </p>
+            <button class="primary-btn service-learn-more" data-detail="modelDetail">
+              Learn more
+            </button>
+          </div>
+
+          <div class="service-card slide-left">
+            <h2>Maturity Evaluations</h2>
+            <p>
+              A framework for assessing current AI capability levels and defining a clear
+              progression path to more advanced stages over time.
+            </p>
+            <button class="primary-btn service-learn-more" data-detail="maturityDetail">
+              Learn more
+            </button>
+          </div>
+
+          <div class="service-card slide-left">
+            <h2>AdoptAI Interactive Workshops</h2>
+            <p>
+              Dynamic, hands-on sessions where leaders review assessment results, align AI priorities,
+              define metrics, refine structures, and plan staffing for AI.
+            </p>
+            <button class="primary-btn service-learn-more" data-detail="workshopsDetail">
+              Learn more
+            </button>
+          </div>
+
+          <div class="service-card slide-left">
+            <h2>AdoptAI Marketing Literature</h2>
+            <p>
+              Strategic communication materials designed to articulate AI value and support
+              informed engagement across internal and external stakeholders.
+            </p>
+            <button class="primary-btn service-learn-more" data-detail="literatureDetail">
+              Learn more
+            </button>
+          </div>
+
+          <div class="service-card slide-left">
+            <h2>AI Book</h2>
+            <p>
+              A practical guide that walks organizations through AI adoption from exploration to integration.
+            </p>
+            <button class="primary-btn service-learn-more" data-detail="bookDetail">
+              Learn more
+            </button>
+          </div>
+
+         <div class="service-card slide-left">
+  <h2>AI Use Cases</h2>
+  <p>
+    AI use cases represent the specific business activities where AI can create measurable value, evaluated through both feasibility and business impact. By mapping workflows such as customer outreach, inventory management, internal reporting, market research, and inquiry handling, organizations can identify which opportunities offer the highest return and are most practical to implement. This structured view helps leaders prioritize AI investments, focusing first on the high‑value, high‑feasibility areas that accelerate adoption and deliver immediate operational gains.
+  </p>
+  <button class="primary-btn service-learn-more" data-detail="aiCasesDetail">
+    Learn more
+  </button>
+</div>
+
+         <div class="service-card slide-left">
+  <h2>Workflow Optimization</h2>
+  <p>
+    Workflow Optimization maps the end-to-end process, revealing where work gets stuck, duplicated, or slowed down. Using our Red Sticker/Green Sticker method, it highlights bottlenecks and surfaces opportunities for automation, AI assistance, standardization, and clearer roles to improve speed, accuracy, and control.
+  </p>
+  <button class="primary-btn service-learn-more" data-detail="workflowDetail">
+    Learn more
+  </button>
+</div>
+
+<div class="service-card slide-left">
+  <h2>Gantt Chart</h2>
+  <p>
+    Visual project timeline showing task dependencies, milestones, and resource allocation across the AI adoption journey.
+  </p>
+  <button class="primary-btn service-learn-more" data-detail="ganttDetail">
+    Learn more
+  </button>
+</div>
+
+
+          <div class="service-card slide-left">
+            <h2>AdoptAI Project Timeline</h2>
+            <p>
+              A clear, step-by-step calendar mapping planning, alignment, piloting, training,
+              integration, and long-term scaling activities across the full AI adoption lifecycle.
+            </p>
+            <button class="primary-btn service-learn-more" data-detail="timelineDetail">
+              Learn more
+            </button>
+          </div>
+
+          <div class="service-card slide-left">
+            <h2>Infrastructure & Implementation Outline</h2>
+            <p>
+              A practical checklist of organizational, technical, and process requirements
+              needed to support AI adoption and integration.
+            </p>
+            <button class="primary-btn service-learn-more" data-detail="infrastructureDetail">
+              Learn more
+            </button>
+          </div>
+
+          <div class="service-card slide-left">
+            <h2>AdoptAI Assessment Report</h2>
+            <p>
+              A clear narrative summary of where the organization is on its AI journey,
+              highlighting strengths, gaps, and next-step recommendations.
+            </p>
+            <button class="primary-btn service-learn-more" data-detail="reportDetail">
+              Learn more
+            </button>
+          </div>
+        </div>
+
+        <div class="services-detail-wrapper reveal" id="servicesMenu">
+          <div class="services-detail-inner">
+            <h2>Service details</h2>
+
+            <div class="services-tabs">
+              <button class="services-tab active" data-detail="readinessDetail">
+                AI Readiness Assessment
+              </button>
+              <button class="services-tab" data-detail="economicDetail">
+                AI Economic & Metric Analysis
+              </button>
+              <button class="services-tab" data-detail="barriersDetail">
+                AI Adoption Barrier Funnel
+              </button>
+              <button class="services-tab" data-detail="modelDetail">
+                AI Adoption & Institutionalization Model
+              </button>
+              <button class="services-tab" data-detail="maturityDetail">
+                Maturity Evaluations
+              </button>
+              <button class="services-tab" data-detail="workshopsDetail">
+                AdoptAI Interactive Workshops
+              </button>
+              <button class="services-tab" data-detail="literatureDetail">
+                AdoptAI Marketing Literature
+              </button>
+              <button class="services-tab" data-detail="bookDetail">
+                AI Book
+              </button>
+              <button class="services-tab" data-detail="aiCasesDetail">
+              AI Use Cases
+             </button>
+             <button class="services-tab" data-detail="workflowDetail">
+             Workflow Optimization
+             </button>
+            <button class="services-tab" data-detail="ganttDetail">
+             Gantt Chart
+             </button>
+              <button class="services-tab" data-detail="timelineDetail">
+                AdoptAI Project Timeline
+              </button>
+              <button class="services-tab" data-detail="infrastructureDetail">
+                Infrastructure & Implementation Outline
+              </button>
+              <button class="services-tab" data-detail="reportDetail">
+                AdoptAI Assessment Report
+              </button>
+            </div>
+
+            <div class="services-detail">
+              <div class="service-detail-panel active" id="readinessDetail">
+                <h3>AI Readiness Assessment</h3>
+                <p>
+                  A defined evaluation service that measures an organization’s readiness to adopt AI
+                  responsibly and effectively. It reviews leadership alignment, governance, strategy,
+                  people capabilities, process maturity, data readiness, and technical foundation to
+                  identify gaps and recommended next steps for moving from pilots to scaled adoption.
+                </p>
+              </div>
+
+              <div class="service-detail-panel" id="economicDetail">
+                <h3>AI Economic & Metric Analysis</h3>
+                <p>
+                  A financial definition service that quantifies how AI investments affect revenue,
+                  cost, productivity, quality, and customer outcomes. It creates a clear economic
+                  model with ROI, NPV, and metric-based scenarios so leaders can prioritize the most
+                  valuable AI initiatives and make data-driven investment decisions.
+                </p>
+              </div>
+
+              <div class="service-detail-panel" id="barriersDetail">
+                <h3>AI Adoption Barrier Funnel</h3>
+                <p>
+                  A diagnostic definition service that identifies and organizes the organizational
+                  obstacles preventing AI from scaling. It categorizes barriers across leadership,
+                  process, people, metrics, data, and technology so teams can target the highest-impact
+                  fixes and remove the root causes of stalled adoption.
+                </p>
+              </div>
+
+              <div class="service-detail-panel" id="modelDetail">
+                <h3>AI Adoption & Institutionalization Model</h3>
+                <p>
+                  A structured definition of the pathway that turns AI experiments into institutionalized
+                  business capabilities. It maps phases, roles, decision points, governance, and handoffs
+                  to ensure AI becomes a repeatable and sustainable part of the operating model.
+                </p>
+              </div>
+
+              <div class="service-detail-panel" id="maturityDetail">
+                <h3>Maturity Evaluations</h3>
+                <p>
+                  A capability definition service that benchmarks current AI maturity across people,
+                  process, data, technology, and governance. It defines the progression to higher
+                  maturity states and the specific improvements needed to become more advanced,
+                  resilient, and continuously improving.
+                </p>
+              </div>
+
+              <div class="service-detail-panel" id="workshopsDetail">
+                <h3>AdoptAI Interactive Workshops</h3>
+                <p>
+                  An engagement definition service that delivers facilitated, hands-on sessions for
+                  aligning stakeholders around AI strategy, validating diagnostics, prioritizing use cases,
+                  and creating actionable plans. These workshops translate assessment findings into
+                  practical decisions and team alignment.
+                </p>
+              </div>
+
+              <div class="service-detail-panel" id="literatureDetail">
+                <h3>AdoptAI Marketing Literature</h3>
+                <p>
+                  A communication definition service that creates the messaging, collateral, and
+                  narrative needed to explain AI value, adoption rationale, and organizational change
+                  to internal and external audiences.
+                </p>
+              </div>
+
+              <div class="service-detail-panel" id="bookDetail">
+                <h3>AI Book</h3>
+                <p>
+                  A reference definition that captures the AdoptAI framework, economic models,
+                  governance principles, and operational guidance for AI adoption. It defines the
+                  concepts and practices leaders need to build an AI program that is financially
+                  grounded and organizationally sustainable.
+                </p>
+              </div>
+
+              <div class="service-detail-panel" id="aiCasesDetail">
+                <h3>AI Use Cases</h3>
+                <p>
+                  A definition service that identifies specific business opportunities where AI can
+                  create measurable value. It evaluates each case for feasibility and impact, then
+                  prioritizes the highest-value, most practical applications for the organization.
+                </p>
+              </div>
+
+              <div class="service-detail-panel" id="workflowDetail">
+                <h3>Workflow Optimization</h3>
+                <p>
+                  A process definition service that maps current workflows, highlights bottlenecks,
+                  and identifies where automation, AI assistance, and standardization can improve
+                  speed, accuracy, and control. It defines the redesign actions needed to make work
+                  more efficient and reliable.
+                </p>
+              </div>
+
+              <div class="service-detail-panel" id="timelineDetail">
+                <h3>AdoptAI Project Timeline</h3>
+                <p>
+                  A planning definition service that creates a visual, milestone-based timeline for
+                  AI adoption. It defines dependencies, key deliverables, and go-live phases so teams
+                  can track progress, coordinate resources, and stay on schedule.
+                </p>
+              </div>
+
+              <div class="service-detail-panel" id="infrastructureDetail">
+                <h3>Infrastructure & Implementation Outline</h3>
+                <p>
+                  A readiness definition service that identifies the organizational, technical, data,
+                  security, and governance infrastructure needed to support AI. It defines the
+                  systems, roles, policies, and capabilities required for successful implementation.
+                </p>
+              </div>
+
+              <div class="service-detail-panel" id="reportDetail">
+                <h3>AdoptAI Assessment Report</h3>
+                <p>
+                  A reporting definition service that summarizes assessment findings, strengths,
+                  risks, and recommendations. It provides a concise narrative and decision support
+                  for leadership to move the AI agenda forward with confidence.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI READINESS PAGE -->
+      <div class="content" id="readinessSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>AI READINESS ASSESSMENT</h1>
+        </div>
+
+        <div class="readiness-white reveal">
+          <div class="readiness-inner" style="justify-content:center;">
+            <div class="readiness-image slide-right">
+              <img
+                src="images/image-3_orig.png"
+                alt="AI Readiness framework"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ECONOMIC PAGE -->
+      <div class="content" id="economicSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>AI ECONOMIC & METRIC ANALYSIS</h1>
+        </div>
+
+        <div class="readiness-white reveal">
+          <div class="readiness-inner" style="justify-content:center;">
+            <div class="readiness-image slide-right">
+              <img
+                src="images/Untitled design (7).jpg"
+                alt="AI Economic & Metric Analysis"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRIERS PAGE -->
+      <div class="content" id="barriersSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>AI ADOPTION BARRIER FUNNEL</h1>
+        </div>
+
+        <div class="readiness-white reveal">
+          <div class="readiness-inner" style="justify-content:center;">
+            <div class="readiness-image slide-right" style="margin-top: 30px;">
+              <img
+                src="images/Untitled design (1).png"
+                alt="AI Adoption Barrier Funnel"
+              />
+              <div style="font-size: 16px; font-family: 'Montserrat', sans-serif; margin-top: 20px; text-align: left; max-width: 400px;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODEL PAGE -->
+      <div class="content" id="modelSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>AI ADOPTION & INSTITUTIONALIZATION MODEL</h1>
+        </div>
+
+        <div class="readiness-white reveal">
+          <div class="readiness-inner" style="justify-content:center;">
+            <div class="readiness-image slide-right">
+              <img
+                src="images/image (26).png"
+                alt="AI Adoption & Institutionalization Model"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MATURITY PAGE -->
+      <div class="content" id="maturitySection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>MATURITY EVALUATIONS</h1>
+        </div>
+
+        <div class="readiness-white reveal">
+          <div class="readiness-inner" style="justify-content:center;">
+            <div class="readiness-image slide-right">
+              <img
+                src="images/maturity-model-slide_orig.png"
+                alt="Maturity Evaluations"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WORKSHOPS PAGE -->
+      <div class="content" id="workshopsSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>ADOPT AI INTERACTIVE WORKSHOPS</h1>
+        </div>
+
+        <div class="readiness-white reveal">
+          <div class="readiness-inner" style="justify-content:center;">
+            <div class="readiness-image slide-right">
+              <img
+                src="images/image 11.png"
+                alt="AdoptAI Interactive Workshops"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LITERATURE PAGE -->
+      <div class="content" id="literatureSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>ADOPT AI MARKETING LITERATURE</h1>
+        </div>
+
+        <div class="readiness-white reveal">
+          <div class="readiness-inner" style="justify-content:center;">
+            <div class="readiness-image slide-right">
+              <img
+                src="images/assess.jpg"
+                alt="AdoptAI Marketing Literature"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOOK PAGE -->
+      <div class="content" id="bookSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>AI BOOK</h1>
+        </div>
+
+        <div class="readiness-white reveal">
+          <div class="readiness-inner" style="justify-content:center;">
+            <div class="readiness-image slide-right">
+              <img
+                src="images/image (24).png"
+                alt="AI Book"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+        <!-- CASES PAGE -->
+      <!-- AI USE CASES PAGE -->
+<div class="content" id="aiCasesSection">
+  <div class="section-header reveal" style="border-bottom: 0;">
+    <h1>AI USE CASES</h1>
+  </div>
+
+  <div class="readiness-white reveal">
+    <div class="readiness-inner" style="justify-content:center;">
+      <div class="readiness-image slide-right">
+        <img
+          src="images/image (20).png"
+          alt="AI Use Cases"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GANTT CHART PAGE -->
+<div class="content" id="ganttSection">
+  <div class="section-header reveal" style="border-bottom: 0;">
+    <h1>GANTT CHART</h1>
+  </div>
+
+  <div class="readiness-white reveal">
+    <div class="readiness-inner" style="justify-content:center;">
+      <div class="readiness-image slide-right">
+        <img
+          src="images/image (27).png"
+          alt="Gantt Chart"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+
+      <!-- WORKFLOW OPTIMIZATION -->
+      <div class="content" id="workflowSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>WORKFLOW OPTIMIZATION</h1>
+        </div>
+
+        <div class="readiness-white reveal">
+          <div class="readiness-inner" style="justify-content:center;">
+            <div class="readiness-image slide-right">
+              <img
+                src="images/image (26).png"
+                alt="Workflow Optimization"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIMELINE PAGE -->
+      <div class="content" id="timelineSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>AdoptAI Project Timeline</h1>
+        </div>
+
+        <div class="readiness-white reveal">
+          <div class="readiness-inner" style="justify-content:center;">
+            <div class="readiness-image slide-right">
+              <img
+                src="images/1762385033053blob.jpg"
+                alt="AdoptAI Project Timeline"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INFRASTRUCTURE PAGE -->
+      <div class="content" id="infrastructureSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>INFRASTRUCTURE & IMPLEMENTATION OUTLINE</h1>
+        </div>
+
+        <div class="readiness-white reveal">
+          <div class="readiness-inner"
+               style="flex-direction: column; align-items: center; text-align: center;">
+            <h2
+              style="
+                margin: 0 0 24px 0;
+                font-family: 'Montserrat', sans-serif;
+                font-size: 26px;
+                font-weight: 800;
+                letter-spacing: 1px;
+              "
+            >
+              AI INFRASTRUCTURE AND IMPLEMENTATION PLAN
+            </h2>
+
+            <div style="font-size: 18px; line-height: 1.7; font-family: 'Montserrat', sans-serif; max-width: 800px;">
+              <p><strong>TABLE OF CONTENTS</strong></p>
+
+              <p><strong>I. Executive Summary</strong></p>
+
+              <p><strong>II. Industry</strong></p>
+              <p>1. Competitors</p>
+              <p>2. Collaborators</p>
+              <p>3. Consumers</p>
+              <p>4. Suppliers</p>
+              <p>5. Society</p>
+              <p>6. Industry Critical Success Factors</p>
+
+              <p><strong>III. Organization</strong></p>
+              <p>1. Type of Business</p>
+              <p>2. Products and/or Services offered</p>
+              <p>3. History</p>
+              <p>4. Vision and Mission</p>
+              <p>5. Strengths/Limitations</p>
+              <p>6. Organization Critical Success Factors</p>
+
+              <p><strong>IV. Business/Product Strategy</strong></p>
+              <p>1. Goals</p>
+              <p>2. Business/Product Strategy</p>
+              <p>3. Business/Product Critical Success Factors</p>
+
+              <p><strong>V. Engineering Strategy</strong></p>
+              <p>1. Relevant AI Assessment Results</p>
+              <p>2. Alternative Development Strategies</p>
+              <p>3. Rationale for a AI-based Development Strategy Choice</p>
+
+              <p><strong>VI. AI Infrastructure Plan</strong></p>
+              <p>1. Role of the Corporate/Enterprise AI Program Organization</p>
+              <p>2. Rationale for Selection of the Target Organization/Domain</p>
+              <p>3. AI Vision and Mission</p>
+              <p>4. Staffing</p>
+              <p>5. Organizational Structure</p>
+              <p>6. Finance and Accounting</p>
+              <p>7. Metrics</p>
+              <p>8. Marketing</p>
+              <p>9. Legal and Contractual</p>
+              <p>10. AI Processes</p>
+              <p>11. AI Tools</p>
+
+              <p><strong>VII. AI Implementation Strategy</strong></p>
+              <p>1. Change Management</p>
+              <p>2. Conversion Strategy</p>
+              <p>3. Evolutionary-Revolutionary Approach</p>
+              <p>4. Top-Down Approach</p>
+              <p>5. Schedules/Resources</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORT PAGE -->
+      <div class="content" id="reportSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>ADOPT AI ASSESSMENT REPORT</h1>
+        </div>
+
+        <div class="readiness-white reveal">
+          <div class="readiness-inner"
+               style="flex-direction: column; align-items: center; text-align: center;">
+            <h2
+              style="
+                margin: 0 0 8px 0;
+                font-family: 'Montserrat', sans-serif;
+                font-size: 28px;
+                font-weight: 800;
+                letter-spacing: 1px;
+              "
+            >
+              AdoptAI
+            </h2>
+            <h3
+              style="
+                margin: 0 0 4px 0;
+                font-family: 'Montserrat', sans-serif;
+                font-size: 22px;
+                font-weight: 700;
+              "
+            >
+              Artificial Intelligence Organizational Assessment
+            </h3>
+            <p
+              style="
+                margin: 0 0 20px 0;
+                font-family: 'Montserrat', sans-serif;
+                font-size: 18px;
+              "
+            >
+              &lt;Company XYZ&gt;
+            </p>
+
+            <div style="font-size: 18px; line-height: 1.7; font-family: 'Montserrat', sans-serif; max-width: 800px;">
+              <p><strong>Table of Contents</strong></p>
+
+              <p><strong>Section 1</strong></p>
+              <p>Introduction        3</p>
+              <p>AIOA Participants   5</p>
+              <p>Interviewee Sample  5</p>
+              <p>Organization Profile 6</p>
+              <p>Assessment Summary  7</p>
+              <p>Recommendations     8</p>
+
+              <p style="margin-top: 18px;"><strong>Section 2</strong></p>
+              <p>A Framework for AI Implementation</p>
+              <p>AIOA Scale         12</p>
+              <p>Managerial         14</p>
+              <p>Process            17</p>
+              <p>People             19</p>
+              <p>Metrics            21</p>
+              <p>AI Foundation      23</p>
+              <p>Data Enablement    25</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="content" id="contactSection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>CONTACT</h1>
+        </div>
+
+        <section class="contact-section">
+          <div class="contact-intro reveal">
+            You can reach Dr. Wayne Lim at
+            <a href="mailto:wlim@AdoptAI.us">wlim@AdoptAI.us</a>.
+            Otherwise, fill out the contact form below with any inquiries you may have.
+          </div>
+
+          <div class="contact-grid reveal">
+            <div class="contact-card slide-left">
+              <h2>Direct contact</h2>
+              <p>
+                For project inquiries, partnerships, or speaking engagements, contact:
+              </p>
+              <p>
+                <strong>Email:</strong>
+                <a href="mailto:wlim@AdoptAI.us" style="color:#DEB340; text-decoration:none;">
+                  wlim@AdoptAI.us
+                </a>
+              </p>
+            </div>
+
+            <div class="contact-card slide-left">
+              <h2>Contact form</h2>
+              <form
+                class="contact-form"
+                id="contactForm"
+                action="https://formspree.io/f/xldkaryg"
+                method="POST"
+              >
+                <div class="contact-row">
+                  <input type="text" name="name" placeholder="Full name" required />
+                  <input type="email" name="_replyto" placeholder="Email address" required />
+                </div>
+
+                <textarea name="message" placeholder="How can AdoptAI help you?" required></textarea>
+
+                <input type="hidden" name="_subject" value="New message from AdoptAI contact form" />
+
+                <button type="submit" class="primary-btn">
+                  Send message
+                </button>
+              </form>
+            </div>
+
+            <div class="contact-card slide-right">
+              <h2>Map</h2>
+              <p style="margin-bottom:6px;">
+                AdoptAI – San Francisco, California
+              </p>
+              <div style="margin-top:8px; width:100%; height:auto; border-radius:8px; overflow:hidden;">
+                <iframe
+                  width="100%"
+                  height="220"
+                  style="border:0;"
+                  loading="lazy"
+                  allowfullscreen
+                  referrerpolicy="no-referrer-when-downgrade"
+                  src="https://www.google.com/maps?q=San+Francisco,California&output=embed">
+                </iframe>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- BIBLIOGRAPHY -->
+      <div class="content" id="bibliographySection">
+        <div class="section-header reveal" style="border-bottom: 0;">
+          <h1>THE WORLD'S LARGEST AI BIBLIOGRAPHY</h1>
+        </div>
+
+        <div class="welcome-section reveal">
+          <p>
+            The following bibliography compiles academic and industry sources on Artificial Intelligence and will be the most comprehensive public AI reference list. (Compilation in progress.)
+          </p>
+        </div>
+
+        <div class="bibliography-wrapper reveal">
+          <div class="bibliography-inner">
+            <ol>
+              <li>
+                Bharadiya, Jasmin. 2023. "The Impact of Artificial Intelligence on Business Processes."
+                European Journal of Technology 7 (2): 15Ã¢â‚¬â€œ25. <a href="https://doi.org/10.47672/ejt.1488">https://doi.org/10.47672/ejt.1488</a>.
+              </li>
+              <li>
+                Bharadiya, Jasmin Praful, Reji Kurien Thomas, and Farhan Ahmed. 2023. "Rise of Artificial Intelligence in Business and Industry."
+                Journal of Engineering Research and Reports 25 (3): 85Ã¢â‚¬â€œ103. <a href="https://doi.org/10.9734/jerr/2023/v25i3893">https://doi.org/10.9734/jerr/2023/v25i3893</a>.
+              </li>
+              <li>
+                Climent, Ricardo Costa, Darek M. Haftor, and Marcin W. Staniewski. 2024. "AI-Enabled Business Models for Competitive Advantage."
+                Journal of Innovation &amp; Knowledge 9 (3): 100532. <a href="https://doi.org/10.1016/j.jik.2024.100532">https://doi.org/10.1016/j.jik.2024.100532</a>.
+              </li>
+              <li>
+                Edilia, Stevany, and Novia Diah Larasati. 2023. "Innovative Approaches in Business Development Strategies Through Artificial Intelligence Technology."
+                IAIC Transactions on Sustainable Digital Innovation (ITSDI) 5 (1): 84Ã¢â‚¬â€œ90. <a href="https://doi.org/10.34306/itsdi.v5i1.612">https://doi.org/10.34306/itsdi.v5i1.612</a>.
+              </li>
+              <li>
+                Enholm, Ida Merete, Emmanouil Papagiannidis, Patrick Mikalef, and John Krogstie. 2022. "Artificial Intelligence and Business Value: A Literature Review."
+                Information Systems Frontiers 24 (5): 1709Ã¢â‚¬â€œ34. <a href="https://doi.org/10.1007/s10796-021-10186-w">https://doi.org/10.1007/s10796-021-10186-w</a>.
+              </li>
+              <li>
+                Forman Christian College (A Chartered University), Pakistan, and Syeda Alishba Rubab. 2023. "Impact of AI on Business Growth."
+                The Business and Management Review 14 (02). <a href="https://doi.org/10.24052/BMR/V14NU02/ART-24">https://doi.org/10.24052/BMR/V14NU02/ART-24</a>.
+              </li>
+              <li>
+                Hajipour, Vahid, Siavash Hekmat, and Mohammad Amini. 2023. "A Value-Oriented Artificial Intelligence-as-a-Service Business Plan Using Integrated Tools and Services."
+                Decision Analytics Journal 8 (September): 100302. <a href="https://doi.org/10.1016/j.dajour.2023.100302">https://doi.org/10.1016/j.dajour.2023.100302</a>.
+              </li>
+              <li>
+                John, Meenu Mary, Helena HolmstrÃƒÂ¶m Olsson, and Jan Bosch. 2023. "Towards an AI-Driven Business Development Framework: A Multi-Case Study."
+                Journal of Software: Evolution and Process 35 (6): e2432. <a href="https://doi.org/10.1002/smr.2432">https://doi.org/10.1002/smr.2432</a>.
+              </li>
+              <li>
+                Joint Doctoral School, and Mariya Sira. 2022. "Artificial Intelligence and Its Application in Business Management."
+                Scientific Papers of Silesian University of Technology. Organization and Management Series 2022 (165): 307Ã¢â‚¬â€œ46.
+                <a href="https://doi.org/10.29119/1641-3466.2022.165.23">https://doi.org/10.29119/1641-3466.2022.165.23</a>.
+              </li>
+              <li>
+                Kanbach, Dominik K., Louisa Heiduk, Georg Blueher, Maximilian Schreiter, and Alexander Lahmann. 2024.
+                "The GenAI Is out of the Bottle: Generative Artificial Intelligence from a Business Model Innovation Perspective."
+                Review of Managerial Science 18 (4): 1189Ã¢â‚¬â€œ220. <a href="https://doi.org/10.1007/s11846-023-00696-z">https://doi.org/10.1007/s11846-023-00696-z</a>.
+              </li>
+              <li>
+                Kitsios, Fotis, and Maria Kamariotou. 2021. "Artificial Intelligence and Business Strategy towards Digital Transformation: A Research Agenda."
+                Sustainability 13 (4): 2025. <a href="https://doi.org/10.3390/su13042025">https://doi.org/10.3390/su13042025</a>.
+              </li>
+              <li>
+                Lee, Jaehun, Taewon Suh, Daniel Roy, and Melissa Baucus. 2019. "Emerging Technology and Business Model Innovation: The Case of Artificial Intelligence."
+                Journal of Open Innovation: Technology, Market, and Complexity 5 (3): 44. <a href="https://doi.org/10.3390/joitmc5030044">https://doi.org/10.3390/joitmc5030044</a>.
+              </li>
+              <li>
+                Liladhar Rane, Nitin, Mallikarjuna Paramesha, Saurabh P. Choudhary, and Jayesh Rane. n.d.
+                "Artificial Intelligence, Machine Learning, and Deep Learning for Advanced Business Strategies: A Review | Partners Universal International Innovation Journal."
+                Accessed October 27, 2025. <a href="https://puiij.com/index.php/research/article/view/143">https://puiij.com/index.php/research/article/view/143</a>.
+              </li>
+              <li>
+                Mishra, Shrutika, and A. R. Tripathi. 2021. "AI Business Model: An Integrative Business Approach."
+                Journal of Innovation and Entrepreneurship 10 (1): 18. <a href="https://doi.org/10.1186/s13731-021-00157-5">https://doi.org/10.1186/s13731-021-00157-5</a>.
+              </li>
+              <li>
+                Namaki, M S S El. 2019. "How Companies Are Applying AI to the Business Strategy Formulation."
+                Scholedge International Journal of Business Policy &amp; Governance 5 (8): 77. <a href="https://doi.org/10.19085/journal.sijbpg050801">https://doi.org/10.19085/journal.sijbpg050801</a>.
+              </li>
+              <li>
+                Njeru, Fauziya. 2023. "A Review of Artificial Intelligence and Its Application in Business."
+                Journal of Enterprise and Business Intelligence, January 5, 44Ã¢â‚¬â€œ53. <a href="https://doi.org/10.53759/5181/JEBI202303005">https://doi.org/10.53759/5181/JEBI202303005</a>.
+              </li>
+              <li>
+                Pallathadka, Harikumar, Edwin Hernan Ramirez-Asis, Telmo Pablo Loli-Poma, Karthikeyan Kaliyaperumal,
+                Randy Joy Magno Ventayen, and Mohd Naved. 2023. "Applications of Artificial Intelligence in Business Management,
+                e-Commerce and Finance." Materials Today: Proceedings 80 (January): 2610Ã¢â‚¬â€œ13. <a href="https://doi.org/10.1016/j.matpr.2021.06.419">https://doi.org/10.1016/j.matpr.2021.06.419</a>.
+              </li>
+              <li>
+                Prasanth, Anupama, Densy John Vadakkan, Priyanka Surendran, and Bindhya Thomas. 2023.
+                "Role of Artificial Intelligence and Business Decision Making." International Journal of Advanced Computer Science and Applications 14 (6).
+                <a href="https://doi.org/10.14569/IJACSA.2023.01406103">https://doi.org/10.14569/IJACSA.2023.01406103</a>.
+              </li>
+              <li>
+                Rahman, Parvejur, and Sagufta Mehnaz. 2024. "International Journal for Multidisciplinary Research (IJFMR)."
+                SSRN Electronic Journal, ahead of print. <a href="https://doi.org/10.2139/ssrn.5054029">https://doi.org/10.2139/ssrn.5054029</a>.
+              </li>
+              <li>
+                Reim, Wiebke, Josef Ãƒâ€¦strÃƒÂ¶m, and Oliver Eriksson. 2020. "Implementation of Artificial Intelligence (AI): A Roadmap for Business Model Innovation."
+                AI 1 (2): 180Ã¢â‚¬â€œ91. <a href="https://doi.org/10.3390/ai1020011">https://doi.org/10.3390/ai1020011</a>.
+              </li>
+              <li>
+                Ruiz-Real, JosÃƒÂ© Luis, Juan Uribe-Toril, JosÃƒÂ© Antonio Arriaza Torres, and Jaime de Pablo Valenciano. 2020.
+                "Artificial Intelligence in Business and Economics Research: Trends and Future." Journal of Business Economics and Management 22 (1): 98Ã¢â‚¬â€œ117.
+                <a href="https://doi.org/10.3846/jbem.2020.13641">https://doi.org/10.3846/jbem.2020.13641</a>.
+              </li>
+              <li>
+                Sadiku, Matthew N. O., Omobayode I. Fagbohungbe, and Sarhan M. Musa. 2020. "Artificial Intelligence in Business."
+                International Journal of Engineering Research and Advanced Technology 06 (07): 62Ã¢â‚¬â€œ70.
+                <a href="https://doi.org/10.31695/IJERAT.2020.3625">https://doi.org/10.31695/IJERAT.2020.3625</a>.
+              </li>
+              <li>
+                Soni, Neha, Enakshi Khular Sharma, Narotam Singh, and Amita Kapoor. 2019. "Impact of Artificial Intelligence on Businesses:
+                From Research, Innovation, Market Deployment to Future Shifts in Business Models."
+                arXiv:1905.02092. Preprint, arXiv, May 3. <a href="https://doi.org/10.48550/arXiv.1905.02092">https://doi.org/10.48550/arXiv.1905.02092</a>.
+              </li>
+              <li>
+                Soni, Neha, Enakshi Khular Sharma, Narotam Singh, and Amita Kapoor. 2020. "Artificial Intelligence in Business:
+                From Research and Innovation to Market Deployment." Procedia Computer Science 167: 2200Ã¢â‚¬â€œ2210.
+                <a href="https://doi.org/10.1016/j.procs.2020.03.272">https://doi.org/10.1016/j.procs.2020.03.272</a>.
+              </li>
+              <li>
+                Thilagavathy, N., and R. Venkatasamy. n.d. "Artificial Intelligence (AI) Technologies Adaptation in Business Management."
+                The International Journal of Interdisciplinary Organizational Studies.
+              </li>
+              <li>
+                Xiong, Yu, Xia Senmao, and Xi Wang. n.d. "Artificial Intelligence and Business Applications, an Introduction."
+                <a href="https://doi.org/10.1504/IJTM.2020.112615">https://doi.org/10.1504/IJTM.2020.112615</a>.
+              </li>
+              <li>
+                Zhou, Xinyue, Zhilin Yang, Michael R. Hyman, Gang Li, and Ziaul Haque Munim. 2022.
+                "Guest Editorial: Impact of Artificial Intelligence on Business Strategy in Emerging Markets:
+                A Conceptual Framework and Future Research Directions." International Journal of Emerging Markets 17 (4): 917Ã¢â‚¬â€œ29.
+                <a href="https://doi.org/10.1108/IJOEM-04-2022-995">https://doi.org/10.1108/IJOEM-04-2022-995</a>.
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+
+  <script>
+    const contents = document.querySelectorAll(".content");
+    const navLinks = document.querySelectorAll(".nav-link");
+
+    const reveals = document.querySelectorAll(".reveal");
+    const slides = document.querySelectorAll(".slide-left, .slide-right");
+
+    const servicesMenu = document.getElementById("servicesMenu");
+    const main = document.querySelector(".main");
+    const contactForm = document.getElementById("contactForm");
+    let servicesInteractionsInitialized = false;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+
+    function resetAndObserveAnimations() {
+      reveals.forEach((el) => {
+        el.classList.remove("show");
+        observer.observe(el);
+      });
+      slides.forEach((el) => {
+        el.classList.remove("show");
+        observer.observe(el);
+      });
+    }
+
+    function showSection(sectionId) {
+      contents.forEach((section) => {
+        if (section.id === sectionId) {
+          section.style.display = "block";
+          section.classList.add("show");
+        } else {
+          section.style.display = "none";
+          section.classList.remove("show");
+        }
+      });
+
+      setActiveNavLink(sectionId);
+      resetAndObserveAnimations();
+
+      if (main) {
+        main.scrollTop = 0;
+      }
+
+      const targetSection = document.getElementById(sectionId);
+      if (targetSection) {
+        targetSection.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
+
+      if (sectionId === "servicesSection" && servicesMenu) {
+        servicesMenu.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
+    }
+
+    function setActiveNavLink(sectionId) {
+      navLinks.forEach((link) => {
+        const isTarget = link.getAttribute("data-section") === sectionId;
+        link.classList.toggle("active", isTarget);
+      });
+    }
+
+    function setupServicesInteractions() {
+      if (servicesInteractionsInitialized) return;
+      servicesInteractionsInitialized = true;
+
+      const serviceTabs = document.querySelectorAll(".services-tab");
+      const servicePanels = document.querySelectorAll(".service-detail-panel");
+      const learnMoreButtons = document.querySelectorAll(".service-learn-more");
+
+      if (!serviceTabs.length || !servicePanels.length) return;
+
+      function activateService(detailId) {
+        serviceTabs.forEach((tab) => {
+          const target = tab.getAttribute("data-detail");
+          tab.classList.toggle("active", target === detailId);
+        });
+
+        servicePanels.forEach((panel) => {
+          panel.classList.toggle("active", panel.id === detailId);
+        });
+      }
+
+      learnMoreButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const detailId = btn.getAttribute("data-detail");
+          if (!detailId) return;
+
+          showSection("servicesSection");
+          activateService(detailId);
+
+          if (servicesMenu) {
+            servicesMenu.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+          }
+        });
+      });
+
+      serviceTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const detailId = tab.getAttribute("data-detail");
+          if (!detailId) return;
+          activateService(detailId);
+        });
+      });
+    }
+
+    window.onload = () => {
+      showSection("pageContent");
+      setupServicesInteractions();
+    };
+
+    navLinks.forEach((link) => {
+      link.addEventListener("click", () => {
+        const targetId = link.getAttribute("data-section");
+        if (!targetId) return;
+
+        navLinks.forEach((l) => l.classList.remove("active"));
+        link.classList.add("active");
+
+        showSection(targetId);
+
+        if (targetId === "servicesSection") {
+          setupServicesInteractions();
+        }
+
+        if (sidebarNav.classList.contains("open")) {
+          sidebarNav.classList.remove("open");
+        }
+      });
+    });
+
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebarNav = document.getElementById("sidebarNav");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+    function closeSidebar() {
+      sidebarNav.classList.remove("open");
+    }
+
+    if (menuToggle) {
+      menuToggle.addEventListener("click", () => {
+        sidebarNav.classList.toggle("open");
+      });
+    }
+
+    if (sidebarOverlay) {
+      sidebarOverlay.addEventListener("click", closeSidebar);
+    }
+  </script>
+</body>
+</html>
